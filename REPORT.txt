@@ -1,0 +1,31 @@
+Multi-stream transfer: shared window vs split window
+========================================================================
+config: Config(slow_frames=3000, fast_frames=60, frame_size=64, credit=48, emit_slots=4, slots=2, capacity=64, warmup=60, decision_delay=3, slow_slots=6, probe_period=5, tail=150)
+
+metric                              shared         split
+--------------------------------------------------------
+Cancel -> confirmation (ticks)            46             1
+Clean cut (frames committed)            15            10
+ACKs at/after the cut                   []            []
+Sender-held frames at cancel          2949          2943
+Receiver-held frames at cancel            35            20
+Link events at cancel                   58            64
+  of which control                      11             0
+  of which data                         47            64
+Link data bytes at cancel             1946          4279
+Probe latency p50 after cancel             6             1
+Probe latency max after cancel            63             1
+Peak sender-unsent frames             3060          3060
+Peak link occupancy (events)            64            87
+Peak receiver-held frames               38            20
+Total control bytes                   1488          1488
+Total data bytes                      9161          9622
+Audit violations                        []            []
+
+Probe latency sequence around the cancellation
+  shared before: [2, 18, 44]
+  shared after : [52, 60, 63, 60, 59, 56, 54, 52, 52, 48, 44, 40]
+  split  before: [1, 1, 1]
+  split  after : [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+Verdict: no orphaned acknowledged position on either window; audit clean on both windows; shared paid 46 ticks for its cancel, split paid 1; at the cancel instant the shared link held 11 control events queued behind 47 data events
